@@ -24,11 +24,24 @@ CALL = (
 )
 
 
+def validate_call(call: str) -> None:
+    """Validasi entri terhadap gate kit sebelum ditulis.
+
+    - 1-240 karakter UTF-8, bukan spasi saja.
+    - Tepat 2 kalimat (call + invalidasi), sesuai aturan kit 1-2 kalimat.
+    - Satu arah (Short) dan satu harga invalidasi eksak ($1,512).
+    """
+    assert call.strip(), "entry tidak boleh hanya spasi"
+    assert 1 <= len(call) <= 240, "entry di luar gate 1-240 karakter"
+    sentences = [s for s in call.split(". ") if s.strip()]
+    assert len(sentences) == 2, "entry harus tepat 2 kalimat"
+    assert call.startswith("Short ETH"), "entry harus satu arah: Short"
+    assert "$1,512" in call, "entry harus memuat harga invalidasi $1,512"
+
+
 def write_entry() -> str:
     """Tulis call ke entry.txt dan kembalikan path-nya."""
-    # Guard gate kit: entry harus 1-240 karakter UTF-8, bukan spasi saja.
-    assert 1 <= len(CALL) <= 240, "entry di luar gate 1-240 karakter"
-    assert CALL.strip(), "entry tidak boleh hanya spasi"
+    validate_call(CALL)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
@@ -38,5 +51,11 @@ def write_entry() -> str:
     return path
 
 
+def main() -> str:
+    path = write_entry()
+    print(f"entry ditulis: {path} ({len(CALL)} karakter, 2 kalimat)")
+    return path
+
+
 if __name__ == "__main__":
-    write_entry()
+    main()
